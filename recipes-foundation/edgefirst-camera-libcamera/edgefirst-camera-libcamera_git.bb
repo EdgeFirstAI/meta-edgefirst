@@ -16,8 +16,8 @@ LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://${CAMERA_SRC_DIR}/LICENSE;md5=3929fde384c07d35ed0d6f0c925f2a12"
 
 SRC_URI = "git://github.com/EdgeFirstAI/camera.git;protocol=https;branch=${SRCBRANCH};destsuffix=edgefirst-camera"
-SRCBRANCH = "feature/EDGEAI-1498-camera-sdk"
-SRCREV = "40985f05ab8b6fdf354b1912fb981ac7c8e23394"
+SRCBRANCH = "main"
+SRCREV = "8655ef9c1710896cb30fd809b045fad96751b752"
 
 # Sorts below the 3.0.0 release, so the released package replaces it.
 PV = "3.0.0~dev+git"

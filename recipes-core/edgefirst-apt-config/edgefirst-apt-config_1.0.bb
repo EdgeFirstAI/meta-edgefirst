@@ -16,12 +16,16 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 
 S = "${@d.getVar('UNPACKDIR') or d.getVar('WORKDIR')}"
 
-# Feed layout: <EDGEFIRST_FEED_URI>/<YYYY.MM>/<EDGEFIRST_FEED_BSP>/<package arch>/.
+# Feed layout: <EDGEFIRST_FEED_URI>/<YYYY.MM>/<EDGEFIRST_FEED_BSP>/<machine>/<package arch>/.
+# Every machine has a feed of its own. Machines of one SoC family share package
+# architecture names (armv8-2a-mx95, for one) but not always the contents of a
+# package of that name, so a directory is never shared between machines.
 # A feed is a rolling channel: PATCH updates of a quarterly release replace its
 # contents. A board follows its release's feed until edgefirst-release-upgrade
 # moves it to the next one. EDGEFIRST_FEED_BSP has no default so that a build
 # which does not publish a feed cannot ship a source that points at one.
 EDGEFIRST_FEED_URI ?= "https://repo.edgefirst.ai/nxp"
+EDGEFIRST_FEED_MACHINE ?= "${MACHINE}"
 
 # Every architecture directory the machine installs from is listed whether or
 # not it holds packages, and the publisher creates an index for each of them.
@@ -44,13 +48,14 @@ do_install() {
 
     install -d ${D}${sysconfdir}/apt/sources.list.d
     for arch in ${EDGEFIRST_FEED_ARCHS}; do
-        echo "deb [signed-by=${KEYRING}] ${EDGEFIRST_FEED_URI}/${EDGEFIRST_RELEASE}/${EDGEFIRST_FEED_BSP}/$arch ./" \
+        echo "deb [signed-by=${KEYRING}] ${EDGEFIRST_FEED_URI}/${EDGEFIRST_RELEASE}/${EDGEFIRST_FEED_BSP}/${EDGEFIRST_FEED_MACHINE}/$arch ./" \
             >> ${D}${sysconfdir}/apt/sources.list.d/edgefirst.list
     done
 
     install -d ${D}${sysconfdir}/edgefirst
     cat > ${D}${sysconfdir}/edgefirst/feed.conf <<CONF
 EDGEFIRST_FEED_URI=${EDGEFIRST_FEED_URI}
+EDGEFIRST_FEED_MACHINE=${EDGEFIRST_FEED_MACHINE}
 EDGEFIRST_FEED_MACHINE_ARCH=${MACHINE_ARCH}
 EDGEFIRST_KEYRING=${KEYRING}
 CONF

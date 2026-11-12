@@ -131,7 +131,7 @@ export DEBIAN_FRONTEND=noninteractive
 if [ "$RESUME" -eq 0 ]; then
     RESTORE=1
     mv -f "$LIST" "$LIST.save"
-    echo "deb [signed-by=$EDGEFIRST_KEYRING] $EDGEFIRST_FEED_URI/$NEW_RELEASE/$NEW_BSP/$EDGEFIRST_FEED_MACHINE_ARCH ./" > "$BOOTSTRAP"
+    echo "deb [signed-by=$EDGEFIRST_KEYRING] $EDGEFIRST_FEED_URI/$NEW_RELEASE/$NEW_BSP/$EDGEFIRST_FEED_MACHINE/$EDGEFIRST_FEED_MACHINE_ARCH ./" > "$BOOTSTRAP"
     apt-get update -o APT::Update::Error-Mode=any || die "cannot read the $NEW_RELEASE feed"
     apt-get install -y --allow-downgrades -o Dpkg::Options::=--force-confnew -o Dpkg::Options::=--force-confmiss \
         edgefirst-apt-config || die "cannot install the $NEW_RELEASE feed configuration"

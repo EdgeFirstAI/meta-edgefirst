@@ -11,8 +11,8 @@
 # The fork's layout is identical to the one nxp-imx/neutron.git publishes,
 # validated byte-for-byte against 3.2.1, which NXP releases both ways.
 #
-# This recipe is self-contained. Where meta-freescale-ml also provides a
-# neutron recipe, this one wins on version.
+# This recipe is self-contained. It is skipped when another layer in BBLAYERS
+# provides a newer neutron recipe.
 #
 # Driver, firmware and compiler have to come from one SDK version or the
 # firmware reports "Microcode version mismatch!". The compiler side is in
@@ -27,6 +27,16 @@ DESCRIPTION = "The firmware library and converter for i.MX Neutron NPU"
 LICENSE = "Proprietary"
 # LA_OPT_NXP_Software_License v64.2 May 2026
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=610e715743b41d3ebde8bd7bf208791d"
+
+python () {
+    import glob
+    import os
+    for layer in (d.getVar("BBLAYERS") or "").split():
+        for recipe in glob.glob(os.path.join(layer, "recipes-libraries/neutron/neutron_*.bb")):
+            version = os.path.basename(recipe)[len("neutron_"):-len(".bb")]
+            if bb.utils.vercmp_string(version, d.getVar("PV")) > 0:
+                raise bb.parse.SkipRecipe("%s provides neutron %s" % (layer, version))
+}
 
 SRC_URI = "${NEUTRON_SRC};branch=${SRCBRANCH}"
 NEUTRON_SRC = "git://github.com/EdgeFirstAI/neutron.git;protocol=https"

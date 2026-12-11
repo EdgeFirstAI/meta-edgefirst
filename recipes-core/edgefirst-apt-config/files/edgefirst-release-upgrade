@@ -101,7 +101,11 @@ if [ "$RESUME" -eq 0 ]; then
     PENDING="$(apt-get -s full-upgrade | grep -c '^Inst ' || true)"
     [ "$PENDING" -eq 0 ] || die "$PENDING packages of $EDGEFIRST_RELEASE are not up to date; run apt full-upgrade first"
 fi
-if dpkg --audit | grep -q .; then
+if [ "$RESUME" -eq 1 ]; then
+    # Configure what the earlier run left unpacked.
+    PATH="/usr/lib/edgefirst/dpkg-path:$PATH" DEBIAN_FRONTEND=noninteractive \
+        dpkg --force-confdef --force-confold --configure -a || true
+elif dpkg --audit | grep -q .; then
     die "dpkg reports packages that are not fully installed; run dpkg --configure -a first"
 fi
 

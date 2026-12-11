@@ -15,6 +15,7 @@ CONF=/etc/edgefirst/feed.conf
 OS_RELEASE=/etc/os-release
 LIST=/etc/apt/sources.list.d/edgefirst.list
 BOOTSTRAP=/etc/apt/sources.list.d/edgefirst-upgrade.list
+STATE=/var/lib/edgefirst/release-upgrade
 
 CHECK=0
 ASSUME_YES=0
@@ -55,43 +56,55 @@ fetch() {
     /usr/lib/apt/apt-helper download-file "$1" "$2" >/dev/null 2>&1 || die "cannot download $1"
 }
 
-fetch "$EDGEFIRST_FEED_URI/meta-release" "$WORK/meta-release"
-fetch "$EDGEFIRST_FEED_URI/meta-release.asc" "$WORK/meta-release.asc"
-gpgv --quiet --keyring "$EDGEFIRST_KEYRING" "$WORK/meta-release.asc" "$WORK/meta-release" 2>/dev/null \
-    || die "the list of releases is not signed by the EdgeFirst package key"
+# STATE names the release of an upgrade that has left the old one and not
+# finished.
+UNFINISHED=0
+if [ -r "$STATE" ]; then
+    UNFINISHED=1
+    read -r NEW_RELEASE NEW_BSP < "$STATE"
+else
+    fetch "$EDGEFIRST_FEED_URI/meta-release" "$WORK/meta-release"
+    fetch "$EDGEFIRST_FEED_URI/meta-release.asc" "$WORK/meta-release.asc"
+    gpgv --quiet --keyring "$EDGEFIRST_KEYRING" "$WORK/meta-release.asc" "$WORK/meta-release" 2>/dev/null \
+        || die "the list of releases is not signed by the EdgeFirst package key"
 
-# Stanzas: Release, BSP, Supported, Upgrade-From (space separated RELEASE/BSP
-# pairs this release can be reached from). The newest supported release that can
-# be reached from here is chosen, or the one named with --release.
-TARGET="$(awk -v from="$EDGEFIRST_RELEASE/$EDGEFIRST_BSP" -v want="$WANT" '
-    function flush() {
-        if (rel != "" && sup == "yes" && (want == "" || want == rel)) {
-            n = split(up, a, " ")
-            for (i = 1; i <= n; i++)
-                if (a[i] == from) print rel, bsp
+    # Stanzas: Release, BSP, Supported, Upgrade-From (space separated RELEASE/BSP
+    # pairs this release can be reached from). The newest supported release that can
+    # be reached from here is chosen, or the one named with --release.
+    TARGET="$(awk -v from="$EDGEFIRST_RELEASE/$EDGEFIRST_BSP" -v want="$WANT" '
+        function flush() {
+            if (rel != "" && sup == "yes" && (want == "" || want == rel)) {
+                n = split(up, a, " ")
+                for (i = 1; i <= n; i++)
+                    if (a[i] == from) print rel, bsp
+            }
+            rel = bsp = sup = up = ""
         }
-        rel = bsp = sup = up = ""
-    }
-    /^Release:/ { flush(); rel = $2 }
-    /^BSP:/ { bsp = $2 }
-    /^Supported:/ { sup = $2 }
-    /^Upgrade-From:/ { sub(/^Upgrade-From: */, ""); up = $0 }
-    END { flush() }' "$WORK/meta-release" | sort -V | tail -n1)"
+        /^Release:/ { flush(); rel = $2 }
+        /^BSP:/ { bsp = $2 }
+        /^Supported:/ { sup = $2 }
+        /^Upgrade-From:/ { sub(/^Upgrade-From: */, ""); up = $0 }
+        END { flush() }' "$WORK/meta-release" | sort -V | tail -n1)"
 
-if [ -z "$TARGET" ]; then
-    echo "EdgeFirst Yocto $EDGEFIRST_RELEASE ($EDGEFIRST_BSP) has no newer release available."
-    exit 1
+    if [ -z "$TARGET" ]; then
+        echo "EdgeFirst Yocto $EDGEFIRST_RELEASE ($EDGEFIRST_BSP) has no newer release available."
+        exit 1
+    fi
+    NEW_RELEASE="${TARGET% *}"
+    NEW_BSP="${TARGET#* }"
 fi
-NEW_RELEASE="${TARGET% *}"
-NEW_BSP="${TARGET#* }"
 
-echo "EdgeFirst Yocto $EDGEFIRST_VERSION on $EDGEFIRST_BSP"
-echo "can move to release $NEW_RELEASE on $NEW_BSP."
+if [ "$UNFINISHED" -eq 1 ]; then
+    echo "The upgrade to release $NEW_RELEASE on $NEW_BSP is not finished."
+else
+    echo "EdgeFirst Yocto $EDGEFIRST_VERSION on $EDGEFIRST_BSP"
+    echo "can move to release $NEW_RELEASE on $NEW_BSP."
+fi
 [ "$CHECK" -eq 0 ] || exit 0
 
 # A run that stopped after the new feed was configured is finished by running
 # the tool again.
-RESUME=0
+RESUME=$UNFINISHED
 grep -q "/$NEW_RELEASE/$NEW_BSP/" "$LIST" 2>/dev/null && RESUME=1
 
 if [ "$RESUME" -eq 0 ]; then
@@ -132,6 +145,8 @@ fi
 # list of feeds for the new release. A failure before that point puts the old
 # list back.
 export DEBIAN_FRONTEND=noninteractive
+# Empty the package cache so that every package comes from the new feed.
+apt-get clean
 if [ "$RESUME" -eq 0 ]; then
     RESTORE=1
     mv -f "$LIST" "$LIST.save"
@@ -153,9 +168,17 @@ fi
 
 # The old release has been left; from here a failed run is finished by running
 # the tool again.
+mkdir -p "$(dirname "$STATE")"
+echo "$NEW_RELEASE $NEW_BSP" > "$STATE"
+
+upgrade() {
+    apt-get full-upgrade -y --allow-downgrades -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@"
+}
+
 apt-get update -o APT::Update::Error-Mode=any || die "cannot read the $NEW_RELEASE feeds; run edgefirst-release-upgrade again"
-apt-get full-upgrade -y --allow-downgrades -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
-    || die "the upgrade did not complete; run edgefirst-release-upgrade again"
+# A failed pass is repeated once with --fix-broken.
+upgrade || upgrade --fix-broken || die "the upgrade did not complete; run edgefirst-release-upgrade again"
+rm -f "$STATE"
 
 . "$OS_RELEASE"
 echo "Now on ${PRETTY_NAME:-EdgeFirst Yocto $NEW_RELEASE}."

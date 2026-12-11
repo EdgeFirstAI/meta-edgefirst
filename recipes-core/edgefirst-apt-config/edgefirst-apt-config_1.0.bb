@@ -7,7 +7,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 SRC_URI = "file://edgefirst-nxp-apt.gpg file://edgefirst-release-upgrade file://edgefirst-systemctl"
 
-PR = "r2"
+PR = "r3"
 
 # Follows the release so that moving to a new quarterly release installs the
 # configuration of its feed.

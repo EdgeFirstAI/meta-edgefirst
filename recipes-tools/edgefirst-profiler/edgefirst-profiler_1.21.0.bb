@@ -10,6 +10,8 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=2c1ec8544499745706bf1a929873e67d"
 
 COMPATIBLE_HOST = "aarch64.*-linux"
 
+PR = "r1"
+
 SRC_URI = "https://github.com/EdgeFirstAI/profiler-cli/releases/download/v${PV}/edgefirst-profiler-${PV}-linux-aarch64.tar.gz"
 SRC_URI[sha256sum] = "349089d9d856a04868d21d04a5425353453f032dad6903dfb165b822c5262853"
 

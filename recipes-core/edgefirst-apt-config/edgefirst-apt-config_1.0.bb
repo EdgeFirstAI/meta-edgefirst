@@ -89,8 +89,10 @@ pkg_postinst:${PN}() {
     if [ -z "$D" ]; then
         uri="$(. ${sysconfdir}/edgefirst/feed.conf; echo "$EDGEFIRST_FEED_URI")"
         if [ -n "$uri" ]; then
-            sed -i "s#] [^ ]*/${EDGEFIRST_RELEASE}/#] $uri/${EDGEFIRST_RELEASE}/#" ${sysconfdir}/apt/sources.list.d/edgefirst.list
-            sed -i "s#^Pin: origin .*#Pin: origin $(echo "$uri" | cut -d/ -f3 | cut -d: -f1)#" ${sysconfdir}/apt/preferences.d/edgefirst
+            uri_sed="$(printf '%s' "$uri" | sed 's/[\\#&]/\\&/g')"
+            host_sed="$(printf '%s' "$uri" | cut -d/ -f3 | cut -d: -f1 | sed 's/[\\#&]/\\&/g')"
+            sed -i "s#] [^ ]*/${EDGEFIRST_RELEASE}/#] $uri_sed/${EDGEFIRST_RELEASE}/#" ${sysconfdir}/apt/sources.list.d/edgefirst.list
+            sed -i "s#^Pin: origin .*#Pin: origin $host_sed#" ${sysconfdir}/apt/preferences.d/edgefirst
         fi
     fi
 }

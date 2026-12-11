@@ -29,3 +29,7 @@ do_install () {
 FILES:${PN} += "${datadir}/licenses/${BPN}"
 
 INSANE_SKIP:${PN} += "already-stripped"
+
+# The binary needs no more than glibc 2.17.
+EXCLUDE_FROM_SHLIBS = "1"
+RDEPENDS:${PN} += "glibc (>= 2.17)"

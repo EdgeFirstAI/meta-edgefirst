@@ -87,8 +87,14 @@ else
         END { flush() }' "$WORK/meta-release" | sort -V | tail -n1)"
 
     if [ -z "$TARGET" ]; then
-        echo "EdgeFirst Yocto $EDGEFIRST_RELEASE ($EDGEFIRST_BSP) has no newer release available."
-        exit 1
+        if [ "$CHECK" -eq 0 ] && [ "${WANT:-$EDGEFIRST_RELEASE}" = "$EDGEFIRST_RELEASE" ] && dpkg --audit | grep -q .; then
+            # Packages left unconfigured are finished from this release's feed.
+            UNFINISHED=1
+            TARGET="$EDGEFIRST_RELEASE $EDGEFIRST_BSP"
+        else
+            echo "EdgeFirst Yocto $EDGEFIRST_RELEASE ($EDGEFIRST_BSP) has no newer release available."
+            exit 1
+        fi
     fi
     NEW_RELEASE="${TARGET% *}"
     NEW_BSP="${TARGET#* }"

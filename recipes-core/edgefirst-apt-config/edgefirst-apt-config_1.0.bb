@@ -7,7 +7,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 SRC_URI = "file://edgefirst-nxp-apt.gpg file://edgefirst-release-upgrade file://edgefirst-systemctl"
 
-PR = "r3"
+PR = "r4"
 
 # Follows the release so that moving to a new quarterly release installs the
 # configuration of its feed.
@@ -83,6 +83,19 @@ Pin: origin ${@d.getVar('EDGEFIRST_FEED_URI').split('/')[2]}
 Pin-Priority: 1001
 PREF
 }
+
+# The feed list and its pin follow the address in feed.conf.
+pkg_postinst:${PN}() {
+    if [ -z "$D" ]; then
+        uri="$(. ${sysconfdir}/edgefirst/feed.conf; echo "$EDGEFIRST_FEED_URI")"
+        if [ -n "$uri" ]; then
+            sed -i "s#] [^ ]*/${EDGEFIRST_RELEASE}/#] $uri/${EDGEFIRST_RELEASE}/#" ${sysconfdir}/apt/sources.list.d/edgefirst.list
+            sed -i "s#^Pin: origin .*#Pin: origin $(echo "$uri" | cut -d/ -f3 | cut -d: -f1)#" ${sysconfdir}/apt/preferences.d/edgefirst
+        fi
+    fi
+}
+
+CONFFILES:${PN} = "${sysconfdir}/edgefirst/feed.conf"
 
 FILES:${PN} = "${datadir}/keyrings ${sysconfdir}/apt ${sysconfdir}/edgefirst ${sbindir}/edgefirst-release-upgrade ${libdir}/edgefirst"
 

@@ -94,7 +94,7 @@ Core infrastructure services and libraries required by the perception and GStrea
 |--------|-------------------|-------------|
 | `zenoh` | [eclipse-zenoh/zenoh](https://github.com/eclipse-zenoh/zenoh) | Zenoh router daemon (zenohd), libzenohc, and python3-zenoh bindings |
 | `videostream` | [EdgeFirstAI/videostream](https://github.com/EdgeFirstAI/videostream) | V4L2/ISP video capture library with DMA-BUF support for zero-copy pipelines |
-| `pseudo` | [pseudo](https://git.yoctoproject.org/pseudo) | Walnascar only: moved to 1.9.8 so builds work on hosts whose `tar` uses `openat2()` (bbappend in `recipes-devtools/`) |
+| `pseudo` | [pseudo](https://git.yoctoproject.org/pseudo) | Scarthgap and walnascar: moved to 1.9.8 so builds work on hosts whose `tar` uses `openat2()` (bbappend in `recipes-devtools/`) |
 
 ### recipes-tools — Command Line Tools
 
@@ -112,6 +112,11 @@ Appends whose target recipe comes from an optional layer live under `dynamic-lay
 | Collection | Layer | Content |
 |------------|-------|---------|
 | `imx-demo` | `meta-nxp-demo-experience` | `imx-nnstreamer-examples` bbappend |
+| `imx-machine-learning` | `meta-imx-ml` | `onnxruntime` bbappend |
+| `fsl-bsp-release` | `meta-imx-bsp` | `mali-imx` bbappend |
+| `freescale-layer` | `meta-freescale` | `linux-imx` and `imx-gst1.0-plugin` bbappends |
+| `meta-freescale-ml` | `meta-freescale-ml` | `nnstreamer`, `tim-vx`, `tensorflow-lite-vx-delegate`, `litert-vx-delegate` and `tensorflow-lite-neutron-delegate` bbappends |
+| `qt6-layer` | `meta-qt6` | `packagegroup-qt6-addons` bbappend |
 
 ## Packagegroups
 

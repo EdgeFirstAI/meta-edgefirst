@@ -17,6 +17,8 @@ See the [EdgeFirst organization](https://github.com/EdgeFirstAI) for the full pr
 
 ## NXP i.MX NPU Extensions (bbappends)
 
+These appends live under `dynamic-layers/meta-freescale-ml/` (`tim-vx` and the delegates) and `dynamic-layers/freescale-layer/` (`imx-gst1.0-plugin`), and apply only when that NXP layer is in the build.
+
 | Recipe | Fork | Description |
 |--------|------|-------------|
 | tim-vx | [tim-vx-imx](https://github.com/EdgeFirstAI/tim-vx-imx) | Tensor DMA-BUF API for VeriSilicon NPU (i.MX 8M Plus) |

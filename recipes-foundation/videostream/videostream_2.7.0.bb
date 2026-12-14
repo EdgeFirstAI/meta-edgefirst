@@ -5,8 +5,8 @@ LIC_FILES_CHKSUM = "file://share/doc/VideoStream/LICENSE;md5=3929fde384c07d35ed0
 
 SRC_URI = "https://github.com/EdgeFirstAI/videostream/releases/download/v${PV}/videostream-${PV}-linux-${TARGET_ARCH}.zip"
 
-SRC_URI_SHA256SUM[aarch64] = "9c18387e08e2652bfe132e9cb6202903e0a4fb7008db9ac136c0fd6072553826"
-SRC_URI_SHA256SUM[x86_64] = "651d749b93d70b836c328da10d2c854410a4af4458492d75d5b9114218d1df4f"
+SRC_URI_SHA256SUM[aarch64] = "53a0b585e1a77835d073c6a96bc9099bc8c91386eb7cd0f3520b81bfcca1a39a"
+SRC_URI_SHA256SUM[x86_64] = "64cc402430f6202a635b570a73bf9c1e7959b3c3389fa354ff4db983eba5af31"
 
 python () {
     arch = d.getVar('TARGET_ARCH')

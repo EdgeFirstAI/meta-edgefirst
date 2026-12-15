@@ -4,8 +4,9 @@
 #
 #   make-edgefirst-ca.sh [CA_DIR] [VENDOR]
 #
-# Re-running creates a new vendor branch under an existing root. It never
-# replaces an existing root, and refuses to run for a vendor that already has keys.
+# Re-running creates a new vendor branch under an existing root, which needs the
+# root key. It never replaces an existing root, and refuses to run for a vendor
+# that already has keys or with only half of the root present.
 set -euo pipefail
 
 CA_DIR="${1:-$HOME/edgefirst-ca}"
@@ -34,6 +35,14 @@ LEAF_CRT="$CA_DIR/$VENDOR/$VENDOR-1.cert.pem"
 
 ext() { printf '%s\n' "$@"; }
 
+if [ -f "$ROOT_CRT" ] && [ ! -f "$ROOT_KEY" ]; then
+    echo "$ROOT_KEY is not present; a new vendor CA needs the root key" >&2
+    exit 1
+fi
+if [ -f "$ROOT_KEY" ] && [ ! -f "$ROOT_CRT" ]; then
+    echo "$ROOT_KEY exists without $ROOT_CRT; not replacing it" >&2
+    exit 1
+fi
 if [ -e "$INT_KEY" ] || [ -e "$LEAF_KEY" ]; then
     echo "$VENDOR already has keys in $CA_DIR/$VENDOR/private; not replacing them" >&2
     exit 1

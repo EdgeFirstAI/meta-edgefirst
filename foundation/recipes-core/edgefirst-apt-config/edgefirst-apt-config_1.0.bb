@@ -81,7 +81,7 @@ APTCONF
     install -d ${D}${sysconfdir}/apt/preferences.d
     cat > ${D}${sysconfdir}/apt/preferences.d/edgefirst <<PREF
 Package: *
-Pin: origin ${@(d.getVar('EDGEFIRST_FEED_URI') or '//').split('/')[2]}
+Pin: origin ${@(d.getVar('EDGEFIRST_FEED_URI') or '//').split('/')[2].split(':')[0]}
 Pin-Priority: 1001
 PREF
 }

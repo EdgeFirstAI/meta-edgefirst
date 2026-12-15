@@ -11,6 +11,10 @@ set -euo pipefail
 
 CA_DIR="${1:-$HOME/edgefirst-ca}"
 VENDOR="${2:-phytec}"
+if [ "$VENDOR" = root ]; then
+    echo "root is the CA root, not a vendor name" >&2
+    exit 1
+fi
 
 ORG="Au-Zone Technologies"
 ORG_UNIT="EdgeFirst"

@@ -19,7 +19,7 @@ S = "${@d.getVar('UNPACKDIR') or d.getVar('WORKDIR')}"
 
 inherit python3-dir
 
-DEPENDS = "python3"
+DEPENDS = "glib-2.0 python3"
 RDEPENDS:${PN}-python = "python3"
 
 PACKAGES = "${PN}-dev ${PN}-python ${PN}-cli ${PN}-camhost ${PN}-samples ${PN}"

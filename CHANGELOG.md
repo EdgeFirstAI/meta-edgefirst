@@ -19,6 +19,8 @@ CHANGELOG. For full per-package details, follow the links.
 - New `systemd-conf` append: the DHCPv4 client identifier is the MAC on every DHCP `.network` unit.
 - New `packagegroup-edgefirst-ara2`: NXP's Ara-2 runtime and `edgefirst-ara2`. With the GStreamer layer it also recommends the Ara-2 GStreamer plugin, `imx-nxp-ara2-gstreamer`.
 - `scripts/make-edgefirst-ca.sh` creates the EdgeFirst signing CA, and refuses to run for a vendor that already has keys.
+- The apt pin in `edgefirst-apt-config` names the feed's host without its port, so it applies to feeds served on a port.
+- `videostream` depends on `glib-2.0`, which its pkg-config file requires.
 - Git repositories on denx.de, U-Boot (`source.denx.de/u-boot/u-boot.git`) and mxsldr (`source.denx.de/denx/mxsldr.git`, `git.denx.de/mxsldr.git`), are fetched from their GitHub mirrors first, `github.com/u-boot/u-boot` and `github.com/Freescale/mxsldr`.
 - `pseudo` 1.9.8 also replaces pseudo 1.9.0 on scarthgap. A pseudo version set by another layer is kept.
 - `edgefirst-ara2` runs on NXP's Ara-2 runtime 3.0, from `meta-imx-ml` or `meta-edgefirst-imx/ara2`. The Kinara SDK runtime from `meta-kinara` is no longer supported.

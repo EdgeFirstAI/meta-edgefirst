@@ -5,6 +5,28 @@ All notable changes to the `meta-edgefirst` Yocto layer are documented here.
 Each entry lists package version changes with links to the upstream
 CHANGELOG. For full per-package details, follow the links.
 
+## Unreleased
+
+### Layer Changes
+
+- The repository is split into three layers: `foundation/` (`edgefirst-foundation`), `zenoh/` (`edgefirst-zenoh`) and `gstreamer/` (`edgefirst-gstreamer`). A build adds them by path; the old `meta-edgefirst` collection is gone. Foundation builds without GStreamer or Zenoh; the GStreamer layer needs the Zenoh layer.
+- The capability groups carry silicon-neutral packages only. SoC packages come from the silicon layers, `meta-edgefirst-imx` and `meta-edgefirst-mediatek`.
+- `edgefirst-modelzoo` installs generic TFLite models on any machine; a silicon layer selects a compiled variant through `MODELZOO_TFLITE_DIR`, `MODELZOO_TFLITE_EXT`, `MODELZOO_DET_SHA256` and `MODELZOO_SEG_SHA256`.
+- `edgefirst-apt-config` takes the feed from `EDGEFIRST_FEED_URI` and the keyring from `EDGEFIRST_FEED_KEYRING`; the NXP feed values and keyring are in `meta-edgefirst-nxp`.
+- The VideoStream GStreamer plugin, `videostream-gstreamer`, is built only with the GStreamer layer.
+- `edgefirst-model` and `edgefirst-fusion` recommend `tensorflow-lite` instead of depending on it.
+- `/etc/os-release` names the EdgeFirst release whenever `EDGEFIRST_VERSION` is set, not only on apt-updated images.
+- New `systemd-conf` append: the DHCPv4 client identifier is the MAC on every DHCP `.network` unit.
+- New `packagegroup-edgefirst-ara2`: NXP's Ara-2 runtime and `edgefirst-ara2`. With the GStreamer layer it also recommends the Ara-2 GStreamer plugin, `imx-nxp-ara2-gstreamer`.
+- `scripts/make-edgefirst-ca.sh` creates the EdgeFirst signing CA, and refuses to run for a vendor that already has keys.
+- Git repositories on denx.de, U-Boot (`source.denx.de/u-boot/u-boot.git`) and mxsldr (`source.denx.de/denx/mxsldr.git`, `git.denx.de/mxsldr.git`), are fetched from their GitHub mirrors first, `github.com/u-boot/u-boot` and `github.com/Freescale/mxsldr`.
+- `pseudo` 1.9.8 also replaces pseudo 1.9.0 on scarthgap. A pseudo version set by another layer is kept.
+- `edgefirst-ara2` runs on NXP's Ara-2 runtime 3.0, from `meta-imx-ml` or `meta-edgefirst-imx/ara2`. The Kinara SDK runtime from `meta-kinara` is no longer supported.
+- The `packagegroup-qt6-addons` append moved to `foundation/dynamic-layers/qt6-layer/` and applies only with `meta-qt6`.
+- `packagegroup-edgefirst-gstreamer` also installs the VideoStream GStreamer plugin, `videostream-gstreamer`, and `packagegroup-edgefirst-codec`.
+- `edgefirst-gstreamer` is not built: the GStreamer layer sets `SKIP_RECIPE[edgefirst-gstreamer]`, which `local.conf` can set to `""`. `packagegroup-edgefirst-gstreamer` installs it only when it is built.
+- The `gstreamer/` and `zenoh/` layers depend on version 1 or newer of the EdgeFirst layers they need.
+
 ## 2026.10.0
 
 This layer is not tagged. Release versions are owned by torizon-maivin, and the layer revision that belongs to a release is the one pinned in the torizon-maivin manifest at that release's tag. This entry is cumulative since v1.2.3, the last layer-tagged release, and includes changes first shipped in 2026.08.0.
